@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Shelf</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #16161a;
+    --surface2: #1e1e24;
+    --border: #2a2a35;
+    --accent: #e8c84a;
+    --accent2: #c45c3a;
+    --text: #e8e8ec;
+    --muted: #7a7a8c;
+    --watched: #3a7a5c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* LOADING SCREEN */
+  #loading-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    gap: 1.5rem;
+  }
+
+  .loading-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+  }
+
+  .loading-bar-wrap {
+    width: 280px;
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .loading-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #e8924a);
+    border-radius: 2px;
+    animation: loadPulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes loadPulse {
+    0% { width: 0%; opacity: 1; }
+    50% { width: 70%; opacity: 1; }
+    100% { width: 100%; opacity: 0; }
+  }
+
+  .loading-text {
+    font-size: 0.82rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* HEADER */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: linear-gradient(180deg, rgba(13,13,15,0.98) 0%, rgba(13,13,15,0.85) 100%);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    gap: 1rem;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+  }
+
+  .logo span {
+    color: var(--text);
+    opacity: 0.4;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0.35rem 1rem 0.35rem 2.2rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    outline: none;
+    width: 180px;
+    transition: border-color 0.2s, width 0.3s;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+    width: 220px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.8rem;
+    pointer-events: none;
+  }
+
+  .stats-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .stats-pill strong { color: var(--accent); }
+
+  .surprise-btn {
+    background: var(--accent);
+    color: #0d0d0f;
+    border: none;
+    border-radius: 6px;
+    padding: 0.45rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.82rem;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .surprise-btn:hover {
+    background: #f0d860;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(232,200,74,0.3);
+  }
+
+  /* FILTER BAR */
+  .filter-bar {
+    padding: 1rem 2rem 0.6rem;
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+  }
+
+  .filter-bar::-webkit-scrollbar { display: none; }
+
+  .filter-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-right: 0.3rem;
+    white-space: nowrap;
+  }
+
+  .filter-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 20px;
+    padding: 0.3rem 0.85rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .filter-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-chip.active { background: var(--accent); border-color: var(--accent); color: #0d0d0f; font-weight: 500; }
+
+  /* MOOD BAR */
+  .mood-bar {
+    padding: 0.6rem 2rem;
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mood-bar::-webkit-scrollbar { display: none; }
+
+  .mood-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .mood-chip:hover { border-color: var(--accent2); color: var(--text); }
+  .mood-chip.active { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+
+  /* SECTION */
+  .section {
+    padding: 1.2rem 2rem 0.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.1em;
+    color: var(--text);
+  }
+
+  .sort-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* GRID */
+  .movie-grid {
+    padding: 0.8rem 2rem 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 1.1rem;
+  }
+
+  /* CARD */
+  .movie-card {
+    cursor: pointer;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: transform 0.22s, box-shadow 0.22s, border-color 0.22s;
+    aspect-ratio: 2/3;
+    animation: fadeUp 0.35s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .movie-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+    border-color: var(--accent);
+    z-index: 2;
+  }
+
+  .movie-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .no-poster {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--surface2), var(--surface));
+    padding: 1rem;
+    text-align: center;
+    gap: 0.5rem;
+  }
+
+  .no-poster .disc { font-size: 2.2rem; opacity: 0.35; }
+  .no-poster .np-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    opacity: 0.6;
+    line-height: 1.2;
+  }
+
+  .card-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(0deg, rgba(13,13,15,0.97) 0%, rgba(13,13,15,0.5) 65%, transparent 100%);
+    padding: 1.2rem 0.7rem 0.7rem;
+    opacity: 0;
+    transition: opacity 0.22s;
+  }
+
+  .movie-card:hover .card-overlay { opacity: 1; }
+
+  .card-title {
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.3;
+    margin-bottom: 0.25rem;
+  }
+
+  .card-meta {
+    font-size: 0.7rem;
+    color: var(--muted);
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
+  .card-meta .star { color: var(--accent); }
+
+  .watched-badge {
+    position: absolute;
+    top: 0.5rem; right: 0.5rem;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    border: 2px solid;
+    backdrop-filter: blur(4px);
+  }
+
+  .watched-badge.watched {
+    background: rgba(58,122,92,0.85);
+    border-color: var(--watched);
+    color: #7dffc0;
+  }
+
+  .watched-badge.unwatched {
+    background: rgba(22,22,26,0.6);
+    border-color: var(--border);
+    color: var(--muted);
+  }
+
+  /* MODAL */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    backdrop-filter: blur(8px);
+  }
+
+  .modal-backdrop.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 740px;
+    width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    transform: translateY(18px);
+    transition: transform 0.25s;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .modal-backdrop.open .modal { transform: translateY(0); }
+
+  .modal-hero {
+    position: relative;
+    height: 260px;
+    overflow: hidden;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .modal-hero img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: brightness(0.45);
+  }
+
+  .modal-hero-fallback {
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, #1a1a2e, #0f3460);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    opacity: 0.2;
+  }
+
+  .modal-hero-content {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 2rem 2rem 1.5rem;
+    background: linear-gradient(0deg, var(--surface) 0%, transparent 100%);
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-end;
+  }
+
+  .modal-poster {
+    width: 88px; height: 132px;
+    border-radius: 6px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid var(--border);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+  }
+
+  .modal-poster img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+
+  .modal-title-block h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.9rem;
+    letter-spacing: 0.07em;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .modal-quick-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    align-items: center;
+  }
+
+  .imdb-badge {
+    background: #f5c518;
+    color: #000;
+    padding: 0.12rem 0.45rem;
+    border-radius: 3px;
+    font-weight: 700;
+    font-size: 0.72rem;
+  }
+
+  .modal-body { padding: 1.5rem 2rem 2rem; }
+
+  .genre-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .genre-tag {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 4px;
+    padding: 0.18rem 0.55rem;
+    font-size: 0.72rem;
+  }
+
+  .plot-text {
+    font-size: 0.88rem;
+    line-height: 1.75;
+    color: #b8b8c8;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .detail-item label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .detail-item value {
+    font-size: 0.85rem;
+    color: var(--text);
+  }
+
+  .modal-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+
+  .btn-watched {
+    flex: 1;
+    min-width: 140px;
+    padding: 0.7rem 1.2rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    font-weight: 500;
+  }
+
+  .btn-watched.mark-watched {
+    background: var(--watched);
+    border-color: var(--watched);
+    color: #fff;
+  }
+
+  .btn-watched.mark-watched:hover {
+    background: #4a9a6c;
+    box-shadow: 0 4px 16px rgba(58,122,92,0.4);
+  }
+
+  .btn-watched.mark-unwatched {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--muted);
+  }
+
+  .btn-watched.mark-unwatched:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .btn-close {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.7rem 1.2rem;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .btn-close:hover { border-color: var(--text); color: var(--text); }
+
+  /* EMPTY / ERROR */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+    grid-column: 1/-1;
+  }
+
+  .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+  .empty-state p { font-size: 0.88rem; line-height: 1.6; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    header { padding: 0 1rem; height: auto; padding-top: 0.7rem; padding-bottom: 0.7rem; }
+    .filter-bar, .mood-bar { padding-left: 1rem; padding-right: 1rem; }
+    .section { padding: 1rem 1rem 0.3rem; }
+    .movie-grid { padding: 0.6rem 1rem 2rem; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.7rem; }
+    .modal-hero { height: 180px; }
+    .modal-hero-content { flex-direction: column; align-items: flex-start; gap: 0.6rem; padding: 1rem; }
+    .modal-poster { width: 60px; height: 90px; }
+    .modal-body { padding: 1rem; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .search-input { width: 130px; }
+    .search-input:focus { width: 150px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading-screen">
+  <div class="loading-logo">My Shelf</div>
+  <div class="loading-bar-wrap"><div class="loading-bar"></div></div>
+  <div class="loading-text" id="loading-text">Loading your collection...</div>
+</div>
+
+<header>
+  <div class="logo">My Shelf <span>/ dvd</span></div>
+  <div class="header-right">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" id="search-input" type="text" placeholder="Search titles..." oninput="onSearch()">
+    </div>
+    <div class="stats-pill"><strong id="total-count">0</strong> titles · <strong id="watched-count">0</strong> watched</div>
+    <button class="surprise-btn" onclick="surpriseMe()">🎲 Surprise Me</button>
+  </div>
+</header>
+
+<div class="filter-bar" id="filter-bar">
+  <span class="filter-label">Filter:</span>
+  <button class="filter-chip active" onclick="setFilter('all', this)">All</button>
+  <button class="filter-chip" onclick="setFilter('unwatched', this)">Unwatched</button>
+  <button class="filter-chip" onclick="setFilter('watched', this)">Watched</button>
+</div>
+
+<div class="mood-bar">
+  <span class="filter-label">Mood:</span>
+  <button class="mood-chip active" onclick="setMood('all', this)">✦ Everything</button>
+  <button class="mood-chip" onclick="setMood('background', this)">🌊 Background Vibes</button>
+  <button class="mood-chip" onclick="setMood('focus', this)">🎯 Actually Watching</button>
+  <button class="mood-chip" onclick="setMood('comfort', this)">☕ Comfort Watch</button>
+  <button class="mood-chip" onclick="setMood('short', this)">⏱ Under 2 Hours</button>
+  <button class="mood-chip" onclick="setMood('epic', this)">⚔️ Epic Mode</button>
+</div>
+
+<div class="section">
+  <div class="section-title" id="section-label">Your Shelf</div>
+  <select class="sort-select" id="sort-select" onchange="render()">
+    <option value="title">A → Z</option>
+    <option value="year">Year</option>
+    <option value="rating">Top Rated</option>
+    <option value="runtime_asc">Shortest First</option>
+    <option value="runtime_desc">Longest First</option>
+  </select>
+</div>
+
+<div class="movie-grid" id="movie-grid"></div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-hero" id="modal-hero"></div>
+    <div class="modal-body">
+      <div class="genre-tags" id="modal-genres"></div>
+      <p class="plot-text" id="modal-plot"></p>
+      <div class="detail-grid" id="modal-details"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTLR06JbuY8m68xkgVgGZCrKmzZeXX8wU4cD51boHo3iDkto8rSzIh492vG1HRvXz3ylW56vuhSPLLz/pub?output=csv';
+const LS_KEY = 'myshelf_watched_v1';
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let movies = [];
+let watchedMap = {};
+let currentFilter = 'all';
+let currentMood = 'all';
+let currentSearch = '';
+let activeGenreFilter = null;
+let openMovieId = null;
+
+// ─── LOCAL STORAGE ────────────────────────────────────────────────────────────
+function loadWatched() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); }
+  catch { return {}; }
+}
+
+function saveWatched() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(watchedMap)); }
+  catch {}
+}
+
+// ─── CSV PARSER ───────────────────────────────────────────────────────────────
+function parseCSV(text) {
+  const lines = text.split('\n');
+  if (lines.length < 2) return [];
+  const headers = parseCSVRow(lines[0]);
+  const results = [];
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    const vals = parseCSVRow(lines[i]);
+    const obj = {};
+    headers.forEach((h, idx) => { obj[h.trim()] = (vals[idx] || '').trim(); });
+    results.push(obj);
+  }
+  return results;
+}
+
+function parseCSVRow(row) {
+  const result = [];
+  let cur = '';
+  let inQuote = false;
+  for (let i = 0; i < row.length; i++) {
+    const ch = row[i];
+    if (ch === '"') {
+      if (inQuote && row[i+1] === '"') { cur += '"'; i++; }
+      else { inQuote = !inQuote; }
+    } else if (ch === ',' && !inQuote) {
+      result.push(cur); cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  result.push(cur);
+  return result;
+}
+
+// ─── LOAD DATA ────────────────────────────────────────────────────────────────
+async function loadData() {
+  document.getElementById('loading-text').textContent = 'Fetching your shelf...';
+  try {
+    const res = await fetch(SHEET_CSV + '&t=' + Date.now());
+    const text = await res.text();
+    document.getElementById('loading-text').textContent = 'Building your collection...';
+    const rows = parseCSV(text);
+    watchedMap = loadWatched();
+
+    movies = rows
+      .filter(r => r.Title && r.Title.length > 0)
+      .map((r, i) => ({
+        id: i,
+        title: r.Title || '',
+        year: r.Year || '',
+        genres: r.Genre || '',
+        runtime: parseInt(r.Runtime) || 0,
+        plot: r.Plot || '',
+        director: r.Director || '',
+        cast: r.Cast || '',
+        rating: parseFloat(r.IMDb_Rating) || 0,
+        poster: r.Poster_URL || '',
+        backdrop: r.Backdrop_URL || '',
+        notes: r.Notes || '',
+        disc: r.Disc_Number || '',
+        tmdb_id: r.TMDB_ID || '',
+        watched: watchedMap[r.Title] !== undefined ? watchedMap[r.Title] : (r.Watched === 'Yes'),
+      }));
+
+    buildGenreFilters();
+    document.getElementById('loading-screen').style.display = 'none';
+    render();
+  } catch(e) {
+    document.getElementById('loading-text').textContent = 'Error loading collection. Check your sheet is published.';
+    console.error(e);
+  }
+}
+
+// ─── BUILD GENRE FILTERS ──────────────────────────────────────────────────────
+function buildGenreFilters() {
+  const genreSet = new Set();
+  movies.forEach(m => {
+    if (m.genres) m.genres.split(',').forEach(g => genreSet.add(g.trim()));
+  });
+
+  const priority = ['Action','Adventure','Animation','Comedy','Crime','Documentary','Drama','Fantasy','Horror','Romance','Sci-Fi','Sci-Fi & Fantasy','Thriller','War','Western','Family'];
+  const sorted = priority.filter(g => genreSet.has(g));
+  // Add any genres not in priority list
+  [...genreSet].sort().forEach(g => { if (!sorted.includes(g) && g) sorted.push(g); });
+
+  const bar = document.getElementById('filter-bar');
+  // Remove old genre chips
+  [...bar.querySelectorAll('.genre-chip')].forEach(el => el.remove());
+
+  sorted.slice(0, 14).forEach(genre => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-chip genre-chip';
+    btn.textContent = genre;
+    btn.onclick = function() { setFilter(genre, this); };
+    bar.appendChild(btn);
+  });
+}
+
+// ─── MOOD LOGIC ───────────────────────────────────────────────────────────────
+function moodMatch(movie, mood) {
+  if (mood === 'all') return true;
+  const g = (movie.genres || '').toLowerCase();
+  const r = movie.runtime;
+  if (mood === 'background') return g.includes('comedy') || g.includes('animation') || g.includes('family') || g.includes('adventure');
+  if (mood === 'focus') return g.includes('thriller') || g.includes('crime') || g.includes('drama') || g.includes('war') || g.includes('mystery');
+  if (mood === 'comfort') return g.includes('comedy') || g.includes('romance') || g.includes('family') || g.includes('animation');
+  if (mood === 'short') return r > 0 && r < 120;
+  if (mood === 'epic') return r >= 140 || g.includes('fantasy') || g.includes('sci-fi') || g.includes('adventure') || g.includes('action');
+  return true;
+}
+
+// ─── FILTER & SORT ────────────────────────────────────────────────────────────
+function getFiltered() {
+  const sort = document.getElementById('sort-select')?.value || 'title';
+  let list = movies.filter(m => {
+    const wd = watchedMap[m.title] !== undefined ? watchedMap[m.title] : m.watched;
+    if (currentFilter === 'watched' && !wd) return false;
+    if (currentFilter === 'unwatched' && wd) return false;
+    if (!['all','watched','unwatched'].includes(currentFilter)) {
+      if (!m.genres.split(',').map(g => g.trim()).includes(currentFilter)) return false;
+    }
+    if (!moodMatch(m, currentMood)) return false;
+    if (currentSearch) {
+      const q = currentSearch.toLowerCase();
+      if (!m.title.toLowerCase().includes(q) &&
+          !m.cast.toLowerCase().includes(q) &&
+          !m.director.toLowerCase().includes(q) &&
+          !m.genres.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+
+  list.sort((a, b) => {
+    if (sort === 'title') return a.title.localeCompare(b.title);
+    if (sort === 'year') return (b.year || 0) - (a.year || 0);
+    if (sort === 'rating') return (b.rating || 0) - (a.rating || 0);
+    if (sort === 'runtime_asc') return (a.runtime || 999) - (b.runtime || 999);
+    if (sort === 'runtime_desc') return (b.runtime || 0) - (a.runtime || 0);
+    return 0;
+  });
+
+  return list;
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function render() {
+  const filtered = getFiltered();
+  const grid = document.getElementById('movie-grid');
+  const total = movies.length;
+  const watchedCount = movies.filter(m => watchedMap[m.title] !== undefined ? watchedMap[m.title] : m.watched).length;
+
+  document.getElementById('total-count').textContent = total;
+  document.getElementById('watched-count').textContent = watchedCount;
+
+  const label = filtered.length === total
+    ? `Your Shelf — ${total} titles`
+    : `Showing ${filtered.length} of ${total}`;
+  document.getElementById('section-label').textContent = label;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty-state"><div class="icon">📀</div><p>No titles match this filter.<br>Try adjusting your search or filters.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((m, i) => {
+    const wd = watchedMap[m.title] !== undefined ? watchedMap[m.title] : m.watched;
+    const delay = Math.min(i * 0.03, 0.5);
+    const ratingStr = m.rating ? `<span class="star">★</span>${m.rating.toFixed(1)}` : '';
+    return `
+      <div class="movie-card" style="animation-delay:${delay}s" onclick="openModal(${m.id})">
+        ${m.poster
+          ? `<img src="${m.poster}" alt="${escH(m.title)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+          : ''}
+        <div class="no-poster" style="${m.poster ? 'display:none' : 'display:flex'}">
+          <div class="disc">📀</div>
+          <div class="np-title">${escH(m.title)}</div>
+        </div>
+        <div class="watched-badge ${wd ? 'watched' : 'unwatched'}">${wd ? '✓' : '○'}</div>
+        <div class="card-overlay">
+          <div class="card-title">${escH(m.title)}</div>
+          <div class="card-meta">${m.year ? `<span>${m.year}</span>` : ''}${ratingStr ? `<span>${ratingStr}</span>` : ''}${m.runtime ? `<span>${m.runtime}m</span>` : ''}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ─── FILTERS & SEARCH ─────────────────────────────────────────────────────────
+function setFilter(val, el) {
+  currentFilter = val;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function setMood(val, el) {
+  currentMood = val;
+  document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function onSearch() {
+  currentSearch = document.getElementById('search-input').value.trim();
+  render();
+}
+
+// ─── SURPRISE ME ─────────────────────────────────────────────────────────────
+function surpriseMe() {
+  const filtered = getFiltered();
+  const unwatched = filtered.filter(m => !(watchedMap[m.title] !== undefined ? watchedMap[m.title] : m.watched));
+  const pool = unwatched.length > 0 ? unwatched : filtered;
+  if (pool.length === 0) return;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  openModal(pick.id);
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────────────────
+function openModal(id) {
+  const m = movies.find(x => x.id === id);
+  if (!m) return;
+  openMovieId = id;
+  const wd = watchedMap[m.title] !== undefined ? watchedMap[m.title] : m.watched;
+  const runtime = m.runtime ? `${m.runtime} min` : '—';
+  const rating = m.rating ? m.rating.toFixed(1) : '—';
+
+  document.getElementById('modal-hero').innerHTML = `
+    ${m.backdrop
+      ? `<img src="${m.backdrop}" alt="" onerror="this.style.display='none';this.nextSibling.style.display='flex'">`
+      : ''}
+    <div class="modal-hero-fallback" style="${m.backdrop ? 'display:none' : 'display:flex'}">🎬</div>
+    <div class="modal-hero-content">
+      <div class="modal-poster">
+        ${m.poster ? `<img src="${m.poster}" alt="${escH(m.title)}" onerror="this.parentElement.textContent='📀'">` : '📀'}
+      </div>
+      <div class="modal-title-block">
+        <h2>${escH(m.title)}</h2>
+        <div class="modal-quick-meta">
+          ${m.year ? `<span>${m.year}</span>` : ''}
+          ${m.runtime ? `<span>${runtime}</span>` : ''}
+          ${m.rating ? `<span class="imdb-badge">IMDb ${rating}</span>` : ''}
+          <span style="color:${wd ? 'var(--watched)' : 'var(--muted)'}">${wd ? '✓ Watched' : '○ Not yet watched'}</span>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById('modal-genres').innerHTML =
+    (m.genres || '').split(',').filter(Boolean).map(g => `<span class="genre-tag">${g.trim()}</span>`).join('');
+
+  document.getElementById('modal-plot').textContent = m.plot || 'No description available.';
+
+  const details = [];
+  if (m.director) details.push(`<div class="detail-item"><label>Director</label><value>${escH(m.director)}</value></div>`);
+  if (m.cast) details.push(`<div class="detail-item"><label>Cast</label><value>${escH(m.cast)}</value></div>`);
+  if (m.disc) details.push(`<div class="detail-item"><label>Disc</label><value>${escH(m.disc)}</value></div>`);
+  if (m.notes) details.push(`<div class="detail-item"><label>Notes</label><value>${escH(m.notes)}</value></div>`);
+  document.getElementById('modal-details').innerHTML = details.join('');
+
+  document.getElementById('modal-actions').innerHTML = `
+    <button class="btn-watched ${wd ? 'mark-unwatched' : 'mark-watched'}" onclick="toggleWatched('${escH(m.title)}')">
+      ${wd ? '○ Mark Unwatched' : '✓ Mark as Watched'}
+    </button>
+    <button class="btn-close" onclick="closeModalDirect()">Close</button>`;
+
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+function toggleWatched(title) {
+  const m = movies.find(x => x.title === title);
+  if (!m) return;
+  const current = watchedMap[title] !== undefined ? watchedMap[title] : m.watched;
+  watchedMap[title] = !current;
+  saveWatched();
+  render();
+  openModal(m.id);
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal-backdrop')) closeModalDirect();
+}
+
+function closeModalDirect() {
+  document.getElementById('modal-backdrop').classList.remove('open');
+  openMovieId = null;
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalDirect(); });
+
+function escH(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+loadData();
+</script>
+</body>
+</html>
